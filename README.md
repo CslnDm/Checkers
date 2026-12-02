@@ -4,6 +4,10 @@ Proiect Realizat în cadrul cursului de Python, Facultatea de Informatică, UAIC
 
 ---
 
+## Realizat de: Coșulean Dima 3B2
+
+---
+
 ## Stil Internațional / Rusesc
 
 - **Tablă 8×8:** Pătrate albe și negre, deplasare exclusiv pe diagonalele valide.
@@ -14,4 +18,22 @@ Proiect Realizat în cadrul cursului de Python, Facultatea de Informatică, UAIC
 
 ---
 
-## Realizat de: Coșulean Dima
+## Cerințe preliminare: 
+
+- Python 
+- pip
+
+1. Creare venv: 
+**Pentru Linux**: 
+```
+    python3 -m venv venv
+    source venv/bin/activate.fish
+    pip install -r requirements.txt
+```
+
+2. Activa'i venv: ```source venv/bin/activate.fish```
+3. Instala'i: ```pip install -r requirements.txt```
+4. Deplasa'iv[ in: ```cd checkers```
+5. Rulati: ```python main.py```
+
+---
