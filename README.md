@@ -26,14 +26,11 @@ Proiect Realizat în cadrul cursului de Python, Facultatea de Informatică, UAIC
 1. Creare venv: 
 **Pentru Linux**: 
 ```
-    python3 -m venv venv
-    source venv/bin/activate.fish
+    python3 -m venv .venv
+    source .venv/bin/activate.fish
     pip install -r requirements.txt
 ```
-
-2. Activa'i venv: ```source venv/bin/activate.fish```
-3. Instala'i: ```pip install -r requirements.txt```
-4. Deplasa'iv[ in: ```cd checkers```
-5. Rulati: ```python main.py```
+3. Deplasațivă in: ```cd checkers```
+4. Rulati: ```python -m pytest + python main.py```
 
 ---

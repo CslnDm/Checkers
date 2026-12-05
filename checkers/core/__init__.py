@@ -1,0 +1,1 @@
+"""Core checkers types, board, move generation, and game state."""
