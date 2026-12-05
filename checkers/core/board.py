@@ -1,3 +1,4 @@
+"""Represent and render the checkers board."""
 from __future__ import annotations
 
 from typing import Iterator
@@ -7,11 +8,30 @@ from .piece import Color, Kind, Piece
 
 BOARD_SIZE = 8
 
+
 def in_bounds(r: int, c: int) -> bool:
+    """Return whether a coordinate lies on the board.
+
+    Args:
+        r: Row index.
+        c: Column index.
+
+    Returns:
+        Whether the coordinate is within the board boundaries.
+    """
     return 0 <= r < BOARD_SIZE and 0 <= c < BOARD_SIZE
 
-"""Returns True if the square at (r, c) is dark"""
+
 def is_dark(r: int, c: int) -> bool:
+    """Return whether a square is playable.
+
+    Args:
+        r: Row index.
+        c: Column index.
+
+    Returns:
+        Whether the square is dark.
+    """
     return (r + c) % 2 == 1
 
 
@@ -22,18 +42,45 @@ _ASCII = {
     (Color.BLACK, Kind.KING): "B",
 }
 
+
 class Board:
+    """Store the pieces and provide operations on an 8-by-8 board.
+
+    Attributes:
+        grid: Rows of squares containing pieces or ``None``.
+    """
+
     def __init__(self):
+        """Initialize an empty board."""
         self.grid: list[list[Piece | None]] = [
             [None] * BOARD_SIZE for _ in range(BOARD_SIZE)
         ]
 
     def get(self, r: int, c: int) -> Piece | None:
+        """Return the piece at a coordinate, if present and in bounds.
+
+        Args:
+            r: Row index.
+            c: Column index.
+
+        Returns:
+            The piece at the coordinate, or ``None``.
+        """
         if in_bounds(r, c):
             return self.grid[r][c]
         return None
 
     def set(self, r: int, c: int, piece: Piece | None) -> None:
+        """Place or remove a piece on a playable square.
+
+        Args:
+            r: Row index.
+            c: Column index.
+            piece: Piece to place, or ``None`` to clear the square.
+
+        Raises:
+            ValueError: If the coordinate is out of bounds or not dark.
+        """
         if not in_bounds(r, c):
             raise ValueError(f"Position ({r}, {c}) is out of bounds")
         if piece is not None and not is_dark(r, c):
@@ -41,9 +88,26 @@ class Board:
         self.grid[r][c] = piece
 
     def is_empty(self, r: int, c: int) -> bool:
+        """Return whether a coordinate is in bounds and unoccupied.
+
+        Args:
+            r: Row index.
+            c: Column index.
+
+        Returns:
+            Whether the coordinate is in bounds and empty.
+        """
         return in_bounds(r, c) and self.grid[r][c] is None
 
     def pieces(self, color: Color | None = None) -> Iterator[tuple[Coord, Piece]]:
+        """Yield occupied coordinates, optionally filtered by color.
+
+        Args:
+            color: Color to include, or ``None`` to include both colors.
+
+        Yields:
+            Each matching coordinate and its piece.
+        """
         for r in range(BOARD_SIZE):
             for c in range(BOARD_SIZE):
                 p = self.grid[r][c]
@@ -51,6 +115,7 @@ class Board:
                     yield (r, c), p
 
     def setup_initial(self) -> None:
+        """Reset the board to its standard starting position."""
         self.grid = [[None] * BOARD_SIZE for _ in range(BOARD_SIZE)]
         for r in range(BOARD_SIZE):
             for c in range(BOARD_SIZE):
@@ -62,11 +127,17 @@ class Board:
                     self.grid[r][c] = Piece(Color.WHITE)
 
     def copy(self) -> Board:
+        """Return an independent board with the same piece positions."""
         new = Board()
         new.grid = [row[:] for row in self.grid]  # piesele sunt imutabile
         return new
 
     def render_ascii(self) -> str:
+        """Return a text representation of the board.
+
+        Returns:
+            The board with coordinates and one character per square.
+        """
         header = "    a b c d e f g h"
         lines = [header]
         for r in range(BOARD_SIZE):

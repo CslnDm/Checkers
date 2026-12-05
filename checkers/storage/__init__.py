@@ -1,0 +1,1 @@
+"""Persistence components for the checkers game."""

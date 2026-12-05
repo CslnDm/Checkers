@@ -1,3 +1,4 @@
+"""Run a short command-line demonstration of the checkers game."""
 from core.game import Game
 
 if __name__ == "__main__":

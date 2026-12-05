@@ -1,0 +1,1 @@
+"""AI strategies for the checkers game."""

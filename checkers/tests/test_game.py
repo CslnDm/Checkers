@@ -1,3 +1,4 @@
+"""Test game initialization, move application, and state copying."""
 import pytest
 
 from core.game import Game

@@ -1,3 +1,4 @@
+"""Test board setup, square validation, copying, and piece immutability."""
 import pytest
 
 from core.board import Board, is_dark

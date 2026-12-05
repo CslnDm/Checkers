@@ -1,3 +1,4 @@
+"""Test basic man moves, blocking, and flying-king movement."""
 from core.board import Board
 from core.piece import Color, Kind, Piece
 from core.rules import legal_moves
