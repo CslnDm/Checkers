@@ -2,7 +2,7 @@
 import pytest
 
 from core.board import Board, is_dark
-from core.piece import Color, Kind, Piece
+from checkers.core.models import Color, Kind, Piece
 
 
 def test_is_dark_a1_corner():

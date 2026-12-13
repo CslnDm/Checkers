@@ -25,6 +25,15 @@ class Color(Enum):
         """
         # alb urca (-1), negru coboara (1)
         return -1 if self is Color.WHITE else 1
+    
+    @property
+    def promotion_row(self) -> int:
+        """Return the row index where men of this color are promoted.
+
+        Returns:
+            ``0`` for white and ``7`` for black.
+        """
+        return 0 if self is Color.WHITE else 7
 
 
 class Kind(Enum):
@@ -45,3 +54,5 @@ class Piece:
 
     color: Color
     kind: Kind = Kind.MAN
+
+

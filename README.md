@@ -22,6 +22,7 @@ Proiect Realizat în cadrul cursului de Python, Facultatea de Informatică, UAIC
 
 - Python 
 - pip
+- vezi requirements.txt
 
 1. Creare venv: 
 **Pentru Linux**: 

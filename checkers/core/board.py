@@ -4,12 +4,12 @@ from __future__ import annotations
 from typing import Iterator
 
 from .move import Coord
-from .piece import Color, Kind, Piece
+from .models import  Color, Kind, Piece
 
 BOARD_SIZE = 8
 
 
-def in_bounds(r: int, c: int) -> bool:
+def in_bounds(pos: Coord) -> bool:
     """Return whether a coordinate lies on the board.
 
     Args:
@@ -19,10 +19,11 @@ def in_bounds(r: int, c: int) -> bool:
     Returns:
         Whether the coordinate is within the board boundaries.
     """
+    r, c = pos
     return 0 <= r < BOARD_SIZE and 0 <= c < BOARD_SIZE
 
 
-def is_dark(r: int, c: int) -> bool:
+def is_dark(pos: Coord) -> bool:
     """Return whether a square is playable.
 
     Args:
@@ -32,6 +33,7 @@ def is_dark(r: int, c: int) -> bool:
     Returns:
         Whether the square is dark.
     """
+    r, c = pos
     return (r + c) % 2 == 1
 
 
@@ -56,7 +58,7 @@ class Board:
             [None] * BOARD_SIZE for _ in range(BOARD_SIZE)
         ]
 
-    def get(self, r: int, c: int) -> Piece | None:
+    def get(self, pos: Coord) -> Piece | None:
         """Return the piece at a coordinate, if present and in bounds.
 
         Args:
@@ -66,11 +68,12 @@ class Board:
         Returns:
             The piece at the coordinate, or ``None``.
         """
+        r, c = pos
         if in_bounds(r, c):
             return self.grid[r][c]
         return None
 
-    def set(self, r: int, c: int, piece: Piece | None) -> None:
+    def set(self, pos: Coord, piece: Piece | None) -> None:
         """Place or remove a piece on a playable square.
 
         Args:
@@ -81,13 +84,14 @@ class Board:
         Raises:
             ValueError: If the coordinate is out of bounds or not dark.
         """
+        r, c = pos
         if not in_bounds(r, c):
             raise ValueError(f"Position ({r}, {c}) is out of bounds")
         if piece is not None and not is_dark(r, c):
             raise ValueError(f"Position ({r}, {c}) is not on a dark square")
         self.grid[r][c] = piece
 
-    def is_empty(self, r: int, c: int) -> bool:
+    def is_empty(self, pos: Coord) -> bool:
         """Return whether a coordinate is in bounds and unoccupied.
 
         Args:
@@ -97,6 +101,7 @@ class Board:
         Returns:
             Whether the coordinate is in bounds and empty.
         """
+        r, c = pos
         return in_bounds(r, c) and self.grid[r][c] is None
 
     def pieces(self, color: Color | None = None) -> Iterator[tuple[Coord, Piece]]:

@@ -3,7 +3,7 @@ import pytest
 
 from core.game import Game
 from core.move import Move
-from core.piece import Color, Piece
+from checkers.core.models import Color, Piece
 
 
 def test_new_game_white_first_seven_moves():
