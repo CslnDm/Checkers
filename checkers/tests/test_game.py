@@ -3,7 +3,7 @@ import pytest
 
 from core.game import Game
 from core.move import Move
-from checkers.core.models import Color, Piece
+from core.models import Color, Piece
 
 
 def test_new_game_white_first_seven_moves():
@@ -15,8 +15,8 @@ def test_new_game_white_first_seven_moves():
 def test_apply_moves_piece_and_switches_turn():
     g = Game.new()
     g.apply(Move(((5, 0), (4, 1))))
-    assert g.board.get(5, 0) is None
-    assert g.board.get(4, 1) == Piece(Color.WHITE)
+    assert g.board.get((5, 0)) is None
+    assert g.board.get((4, 1)) == Piece(Color.WHITE)
     assert g.turn is Color.BLACK
 
 

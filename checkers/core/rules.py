@@ -2,10 +2,8 @@
 from __future__ import annotations
 
 from .board import Board, in_bounds
-from .move import  Coord, Move
+from .move import Coord, Move
 from .models import Color, Kind
-
-#TODO: adaugarea capturilor si capturilor obligatorii
 
 ALL_DIRS = ((-1, -1), (-1, 1), (1, -1), (1, 1))
 
@@ -21,19 +19,6 @@ def forward_dirs(color: Color) -> tuple[Coord, ...]:
     """
     return ((color.forward, -1), (color.forward, 1))
 
-def _promotes(piece: Piece, end: Coord) -> bool:
-    """Return whether a man of this color reaches its promotion row at ``end``.
-
-    Args:
-        piece: Piece making the move.
-        end: Destination square.
-
-    Returns:
-        True for a man landing on the last row, False otherwise.
-    """
-    return piece.kind is Kind.MAN and end[0] == piece.color.promotion_row
-
-
 def _simple_moves(board: Board, pos: Coord) -> list[Move]:
     """Generate non-capturing moves for one piece.
 
@@ -47,22 +32,23 @@ def _simple_moves(board: Board, pos: Coord) -> list[Move]:
         Available non-capturing moves from ``pos``.
     """
     r, c = pos
-    piece = board.get(r, c)
+    piece = board.get(pos)
     if piece is None:
         return []
     moves: list[Move] = []
     if piece.kind is Kind.MAN:
         for dr, dc in forward_dirs(piece.color):
-            nr, nc = r + dr, c + dc
-            if board.is_empty(nr, nc):
-                moves.append(Move(((r, c), (nr, nc))))
+            destination = (r + dr, c + dc)
+            if board.is_empty(destination):
+                moves.append(Move((pos, destination)))
     else:  # rege zburător: alunecă până la prima piesă
         for dr, dc in ALL_DIRS:
             nr, nc = r + dr, c + dc
-            while in_bounds(nr, nc) and board.is_empty(nr, nc):
-                moves.append(Move(((r, c), (nr, nc))))
+            while in_bounds((nr, nc)) and board.is_empty((nr, nc)):
+                moves.append(Move((pos, (nr, nc))))
                 nr, nc = nr + dr, nc + dc
     return moves
+
 
 def _man_captures(board: Board, pos: Coord) -> list[Move]:
     """Generate single captures for a man, in all four diagonal directions.
@@ -77,27 +63,26 @@ def _man_captures(board: Board, pos: Coord) -> list[Move]:
     piece = board.get(pos)
     if piece is None or piece.kind is not Kind.MAN:
         return []
-    
+
     moves: list[Move] = []
     r, c = pos
     for dr, dc in ALL_DIRS:
-        mr, mc = r + dr, c + dc  # coordonatele piesei de capturat
-        lr, lc = r + 2 * dr, c + 2 * dc # coordonatele patratului de aterizare
+        captured_pos = (r + dr, c + dc)
+        landing = (r + 2 * dr, c + 2 * dc)
+        if not in_bounds(captured_pos) or not in_bounds(landing):
+                continue
 
-        if not in_bounds(mr, mc) or not in_bounds(lr, lc):
-            continue # piesa de capturat sau patratul de aterizare sunt in afara tablei
-        
-        victim = board.get(mr, mc)
-        if victim in None or victim.color == piece.color:
-            continue # nu exista piesa de capturat sau este a jucatorului curent
-        
-        if board.is_empty(lr, lc):
+        victim = board.get(captured_pos)
+        if victim is None or victim.color is piece.color:
+                continue
+
+        if board.is_empty(landing):
             moves.append(
-                Move(((r, c), (lr, lc)), captured=(((mr, mc), victim),),
-                         promoted=_promotes(piece, (lr, lc)))
+                    Move((pos, landing), captured=((captured_pos, victim),))
                 )
-        return moves
-    
+    return moves
+
+
 def captures(board: Board, color: Color) -> list[Move]:
     """Return every capture currently available to a color.
 
@@ -111,13 +96,13 @@ def captures(board: Board, color: Color) -> list[Move]:
     moves: list[Move] = []
     for pos, _ in board.pieces(color):
         moves.extend(_man_captures(board, pos))
-    return moves
+    return list(dict.fromkeys(moves))
+
 
 def legal_moves(board: Board, color: Color) -> list[Move]:
     """Return the legal moves for a color.
 
-    If any capture exists, only captures are legal (forced capture); 
-    the player may choose any of them.
+    If any capture exists, only captures are legal (forced capture).
 
     Args:
         board: Position from which to generate moves.
@@ -128,8 +113,8 @@ def legal_moves(board: Board, color: Color) -> list[Move]:
     """
     forced = captures(board, color)
     if forced:
-        return forced
+        return list(dict.fromkeys(forced))
     moves: list[Move] = []
     for pos, _ in board.pieces(color):
         moves.extend(_simple_moves(board, pos))
-    return moves
+    return list(dict.fromkeys(moves))
